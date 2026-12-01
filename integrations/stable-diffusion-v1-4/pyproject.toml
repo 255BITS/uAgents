@@ -6,6 +6,6 @@ authors = ["Prajna"]
 
 [tool.poetry.dependencies]
 python = ">=3.11,<3.12"
-uagents = "*"
+uagents = "^0.17.1"
 requests = "^2.33.0"
 certifi = ">=2026.10.19"
