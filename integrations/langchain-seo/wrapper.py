@@ -6,8 +6,8 @@ from dotenv import load_dotenv, find_dotenv
 from typing import List
 
 from langchain_openai import ChatOpenAI, OpenAI
-from langchain.output_parsers import CommaSeparatedListOutputParser
-from langchain.prompts import PromptTemplate
+from langchain_core.output_parsers import CommaSeparatedListOutputParser
+from langchain_core.prompts import PromptTemplate
 from langchain_community.document_loaders import AsyncChromiumLoader
 from langchain_community.document_transformers import BeautifulSoupTransformer
 import requests

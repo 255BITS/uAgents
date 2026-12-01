@@ -10,7 +10,8 @@ readme = "README.md"
 python = ">=3.10,<3.12"
 uagents = "^0.17.1"
 youtube-transcript-api = "^0.6.2"
-langchain = "^0.1.12"
+langchain-text-splitters = "^1.0"
+virtualenv = ">=21.15.14"
 
 
 [build-system]

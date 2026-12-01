@@ -2,8 +2,8 @@ import os
 import re
 
 from git import Repo
-from langchain.chains.conversational_retrieval.base import ConversationalRetrievalChain
-from langchain.memory import ConversationSummaryMemory
+from langchain_classic.chains.conversational_retrieval.base import ConversationalRetrievalChain
+from langchain_classic.memory import ConversationSummaryMemory
 from langchain_community.document_loaders.generic import GenericLoader
 from langchain_community.document_loaders.parsers.language import LanguageParser
 from langchain_community.vectorstores.chroma import Chroma
