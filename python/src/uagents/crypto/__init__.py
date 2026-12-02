@@ -7,7 +7,8 @@ from typing import Tuple, Union
 
 import bech32
 import ecdsa
-from ecdsa.util import sigencode_string_canonize
+from coincurve import PrivateKey
+from coincurve import ecdsa as secp256k1
 
 from uagents.config import USER_PREFIX
 
@@ -73,52 +74,40 @@ def encode_length_prefixed(value: Union[str, int, bytes]) -> bytes:
 class Identity:
     """An identity is a cryptographic keypair that can be used to sign messages."""
 
-    def __init__(self, signing_key: ecdsa.SigningKey):
-        """Create a new identity from a signing key."""
-        self._sk = signing_key
-
-        # build the address
-        pub_key_bytes = self._sk.get_verifying_key().to_string(encoding="compressed")
-        self._address = _encode_bech32("agent", pub_key_bytes)
-        self._pub_key = pub_key_bytes.hex()
+    def __init__(self, signing_key: Union[ecdsa.SigningKey, PrivateKey]):
+        """Create an agent identity from a secp256k1 signing key."""
+        if isinstance(signing_key, PrivateKey):
+            self._sk = signing_key
+            self._hashfunc = hashlib.sha256
+        else:
+            self._sk = PrivateKey(signing_key.to_string())
+            self._hashfunc = signing_key.default_hashfunc
+        public_key = self._sk.public_key.format(compressed=True)
+        self._address = _encode_bech32("agent", public_key)
+        self._pub_key = public_key.hex()
 
     @staticmethod
     def from_seed(seed: str, index: int) -> "Identity":
         """Create a new identity from a seed and index."""
-        key = derive_key_from_seed(seed, "agent", index)
-        signing_key = ecdsa.SigningKey.from_string(
-            key,
-            curve=ecdsa.SECP256k1,
-            hashfunc=hashlib.sha256,
-        )
-        return Identity(signing_key)
+        return Identity(PrivateKey(derive_key_from_seed(seed, "agent", index)))
 
     @staticmethod
     def generate() -> "Identity":
         """Generate a random new identity."""
-        signing_key = ecdsa.SigningKey.generate(
-            curve=ecdsa.SECP256k1,
-            hashfunc=hashlib.sha256,
-        )
-        return Identity(signing_key)
+        return Identity(PrivateKey())
 
     @staticmethod
     def from_string(private_key_hex: str) -> "Identity":
-        """Create a new identity from a private key."""
-        bytes_key = bytes.fromhex(private_key_hex)
-        signing_key = ecdsa.SigningKey.from_string(
-            bytes_key,
-            curve=ecdsa.SECP256k1,
-            hashfunc=hashlib.sha256,
-        )
+        """Create an identity from a hexadecimal private key."""
+        raw_key = bytes.fromhex(private_key_hex)
+        if len(raw_key) != 32:
+            raise ecdsa.MalformedPointError("A secp256k1 private key must be 32 bytes")
+        return Identity(PrivateKey(raw_key))
 
-        return Identity(signing_key)
-
-    # this is not the real private key but a signing key derived from the private key
     @property
     def private_key(self) -> str:
         """Property to access the private key of the identity."""
-        return self._sk.to_string().hex()
+        return self._sk.secret.hex()
 
     @property
     def address(self) -> str:
@@ -131,15 +120,23 @@ class Identity:
 
     def sign(self, data: bytes) -> str:
         """Sign the provided data."""
-        return _encode_bech32("sig", self._sk.sign(data))
+        return _encode_bech32(
+            "sig", self._sign_digest(self._hashfunc(data).digest()[:32])
+        )
 
     def sign_b64(self, data: bytes) -> str:
-        raw_signature = bytes(self._sk.sign(data, sigencode=sigencode_string_canonize))
+        raw_signature = self._sign_digest(self._hashfunc(data).digest()[:32])
         return base64.b64encode(raw_signature).decode()
+
+    def _sign_digest(self, digest: bytes) -> bytes:
+        if len(digest) > 32:
+            raise ecdsa.BadDigestError("Digest exceeds the secp256k1 field length")
+        der = self._sk.sign(digest.rjust(32, b"\x00"), hasher=None)
+        return secp256k1.serialize_compact(secp256k1.der_to_cdata(der))
 
     def sign_digest(self, digest: bytes) -> str:
         """Sign the provided digest."""
-        return _encode_bech32("sig", self._sk.sign_digest(digest))
+        return _encode_bech32("sig", self._sign_digest(digest))
 
     def sign_registration(
         self,
