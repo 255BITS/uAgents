@@ -6,6 +6,17 @@ authors = ["David Noack <david.noack@fetch.ai>", "Jiri <jiri.vestfal@fetch.ai>",
 
 [tool.poetry.dependencies]
 python = ">=3.10,<3.12"
+
+# Patched releases require a newer interpreter than the example minimum.
+filelock = [
+    { version = "*", python = "<3.11" },
+    { version = ">=4.5.1,<5", python = ">=3.11" },
+]
+soupsieve = [
+    { version = "*", python = "<3.11.5" },
+    { version = ">=4.1.4,<5", python = ">=3.11.5" },
+]
+
 uagents = "^0.17.1"
 uagents-ai-engine = "^0.6.0"
 langchain-core = "^1.0"
