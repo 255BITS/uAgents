@@ -6,6 +6,17 @@ authors = ["Fetch.AI Limited"]
 
 [tool.poetry.dependencies]
 python = ">=3.10,<3.12"
+
+# Patched releases require a newer interpreter than the example minimum.
+filelock = [
+    { version = "*", python = "<3.11" },
+    { version = ">=4.5.1,<5", python = ">=3.11" },
+]
+soupsieve = [
+    { version = "*", python = "<3.11.5" },
+    { version = ">=4.1.4,<5", python = ">=3.11.5" },
+]
+
 uagents = "^0.17.1"
 requests = "^2.31.0"
 langchain-classic = "^1.0"
