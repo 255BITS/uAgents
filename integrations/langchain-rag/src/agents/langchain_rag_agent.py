@@ -4,15 +4,15 @@ import validators
 from messages.requests import RagRequest
 import os
 from langchain_openai import ChatOpenAI
-from langchain.prompts import ChatPromptTemplate
+from langchain_core.prompts import ChatPromptTemplate
 from langchain_community.document_loaders import UnstructuredURLLoader
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urlparse
 from langchain_openai import OpenAIEmbeddings
 from langchain_community.vectorstores import FAISS
-from langchain.retrievers import ContextualCompressionRetriever
-from langchain.retrievers.document_compressors import CohereRerank
+from langchain_classic.retrievers import ContextualCompressionRetriever
+from langchain_classic.retrievers.document_compressors import CohereRerank
 from ai_engine import UAgentResponse, UAgentResponseType
 import nltk
 
@@ -117,13 +117,13 @@ async def answer_question(ctx: Context, sender: str, msg: RagRequest):
 
     retriever = create_retriever(ctx, url=msg.url, deep_read=msg.deep_read == "yes")
 
-    compressed_docs = retriever.get_relevant_documents(msg.question)
+    compressed_docs = retriever.invoke(msg.question)
     context_text = "\n\n---\n\n".join([doc.page_content for doc in compressed_docs])
     prompt_template = ChatPromptTemplate.from_template(PROMPT_TEMPLATE)
     prompt = prompt_template.format(context=context_text, question=msg.question)
 
     model = ChatOpenAI(model="gpt-3.5-turbo-1106")
-    response = model.predict(prompt)
+    response = model.invoke(prompt).text
     ctx.logger.info(f"Response: {response}")
     await ctx.send(
         sender, UAgentResponse(message=response, type=UAgentResponseType.FINAL)

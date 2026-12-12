@@ -32,7 +32,8 @@ jobs:
       run: |
         export POETRY_HOME=/opt/poetry
         python3 -m venv $POETRY_HOME
-        $POETRY_HOME/bin/pip install poetry==1.4.0
+        $POETRY_HOME/bin/pip install poetry==2.5.2 tomli packaging
+        echo "$POETRY_HOME/bin" >> "$GITHUB_PATH"
         $POETRY_HOME/bin/poetry --version
 
     - name: Run release script
@@ -42,7 +43,6 @@ jobs:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         GH_TOKEN: ${{ github.token }}
       run: |
-        pip install tomli packaging poetry
         git config --global user.email "ci-bot@fetch.ai"
         git config --global user.name "CI BOT"
         python3 ./scripts/do_release.py

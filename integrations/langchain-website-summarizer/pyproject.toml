@@ -7,11 +7,13 @@ readme = "README.md"
 
 [tool.poetry.dependencies]
 python = ">=3.10,<3.12"
-uagents = "*"
-uagents-ai-engine = "^0.1.2"
-langchain = "^0.1.12"
-langchain-openai = "^0.0.8"
-black = "^24.3.0"
+uagents = "^0.17.1"
+uagents-ai-engine = "^0.6.0"
+langchain-classic = "^1.0"
+langchain-community = "^0.4"
+virtualenv = ">=21.15.14"
+langchain-openai = "^1.0"
+black = "^26.10.1"
 
 
 [build-system]

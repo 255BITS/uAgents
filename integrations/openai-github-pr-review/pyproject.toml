@@ -6,8 +6,8 @@ authors = ["cmaliwal <chiragmaliwal1995@gmail.com>"]
 
 [tool.poetry.dependencies]
 python = ">=3.10,<3.11"
-codedog = "^0.8.2"
-uagents = "^0.11.0"
-black = "^24.2.0"
+codedog = "^0.11.0"
+uagents = "^0.17.1"
+black = "^26.10.1"
 isort = "^5.13.2"
-uagents-ai-engine = "^0.1.2"
+uagents-ai-engine = "^0.6.0"

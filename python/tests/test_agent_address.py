@@ -1,3 +1,4 @@
+import asyncio
 import unittest
 
 from uagents import Agent
@@ -7,9 +8,13 @@ from uagents.resolver import is_valid_address, is_valid_prefix, parse_identifier
 
 
 class TestAgentAdress(unittest.TestCase):
+    def setUp(self):
+        self.loop = asyncio.new_event_loop()
+        self.addCleanup(self.loop.close)
+
     def test_agent_from_seed(self):
-        alice = Agent(name="alice", seed="alice recovery password")
-        bob = Agent(name="bob", seed="bob recovery password")
+        alice = Agent(name="alice", seed="alice recovery password", loop=self.loop)
+        bob = Agent(name="bob", seed="bob recovery password", loop=self.loop)
 
         alice_target_address = Identity.from_seed("alice recovery password", 0).address
         bob_target_address = Identity.from_seed("bob recovery password", 0).address
@@ -24,7 +29,7 @@ class TestAgentAdress(unittest.TestCase):
         )
 
     def test_agent_generate(self):
-        alice = Agent(name="alice")
+        alice = Agent(name="alice", loop=self.loop)
 
         self.assertEqual(alice.address[:5] == "agent", True)
         self.assertEqual(len(alice.address) == AGENT_ADDRESS_LENGTH, True)

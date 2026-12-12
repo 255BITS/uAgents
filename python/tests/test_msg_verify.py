@@ -1,6 +1,10 @@
 import asyncio
+import base64
 import hashlib
 import unittest
+from unittest.mock import patch
+
+import ecdsa
 
 from uagents import Agent
 from uagents.crypto import Identity
@@ -26,6 +30,31 @@ class TestVerify(unittest.TestCase):
         result = Identity.verify_digest(alice.address, encoded_msg, signature)
 
         self.assertEqual(result, True, "Verification failed")
+
+    def test_native_signer_preserves_legacy_key_and_signature_formats(self):
+        legacy = ecdsa.SigningKey.from_string(
+            bytes.fromhex("01".zfill(64)),
+            curve=ecdsa.SECP256k1,
+            hashfunc=hashlib.sha256,
+        )
+        identity = Identity(legacy)
+        self.assertEqual(
+            identity.pub_key, legacy.verifying_key.to_string("compressed").hex()
+        )
+        self.assertEqual(identity.private_key, legacy.to_string().hex())
+        message = b"fixture"
+        with patch.object(ecdsa.SigningKey, "sign_digest", side_effect=AssertionError):
+            compact = base64.b64decode(identity.sign_b64(message))
+            self.assertTrue(legacy.verifying_key.verify(compact, message))
+            self.assertLessEqual(
+                int.from_bytes(compact[32:], "big"), ecdsa.SECP256k1.order // 2
+            )
+            for digest in (b"short", hashlib.sha256(message).digest()):
+                self.assertTrue(
+                    Identity.verify_digest(
+                        identity.address, digest, identity.sign_digest(digest)
+                    )
+                )
 
     def test_verify_dart_digest(self):
         # Generate public key
